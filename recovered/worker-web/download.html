@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>allamp 다운로드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: system-ui, sans-serif;
+      background: linear-gradient(160deg, #0a0c10 0%, #121820 50%, #0e1410 100%);
+      color: #e8eaef; padding: 32px 20px 48px;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .sub { color: #8b93a7; margin: 0 0 28px; line-height: 1.5; }
+    .card {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 18px 20px; margin-bottom: 14px;
+      background: var(--bg); border: 1px solid #2a3040;
+      border-radius: 16px; text-decoration: none; color: inherit;
+      transition: border-color .15s, transform .15s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .icon {
+      width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+      background: #1a2030; display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; border: 1px solid #2a3548;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 1.1rem; color: var(--accent); }
+    .card p { margin: 0 0 10px; font-size: 0.9rem; color: #9aa3b5; line-height: 1.45; }
+    .dl {
+      display: inline-block; font-size: 0.85rem; font-weight: 700;
+      color: #0a0c10; background: var(--accent); padding: 6px 12px; border-radius: 8px;
+    }
+    .note {
+      margin-top: 28px; padding: 16px 18px; border-radius: 14px;
+      background: #1a222e; border: 1px solid #2a3548; color: #9aa3b5; font-size: 0.9rem; line-height: 1.6;
+    }
+    .note strong { color: #e8eaef; }
+    .note code { background: #0e1218; padding: 2px 6px; border-radius: 6px; font-size: 0.85rem; }
+    footer { margin-top: 24px; text-align: center; font-size: 0.85rem; color: #6b7285; }
+    footer a { color: #4ecdc4; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>allamp 다운로드</h1>
+    <p class="sub">학원용 출결·결제 앱입니다. 관리자·교사·학부모는 allamp 하나입니다. 학생은 Amp student, 문 앞은 amp check입니다.</p>
+    
+    <a class="card" href="/apk/admin" style="--accent:#4ecdc4;--bg:#0e1016">
+      <div class="icon">☰</div>
+      <div>
+        <h2>allamp</h2>
+        <p>한 앱 — 관리자·교사·학부모 로그인</p>
+        <span class="dl">APK 다운로드</span>
+      </div>
+    </a>
+    <a class="card" href="/apk/student" style="--accent:#60a5fa;--bg:#101820">
+      <div class="icon">QR</div>
+      <div>
+        <h2>Amp student</h2>
+        <p>엄마 계정으로 들어가 키오스크 QR을 찍는 학생용 앱</p>
+        <span class="dl">APK 다운로드</span>
+      </div>
+    </a>
+    <a class="card" href="/apk/kiosk" style="--accent:#fbbf24;--bg:#142218">
+      <div class="icon">✓</div>
+      <div>
+        <h2>amp check</h2>
+        <p>문 앞 키오스크 — QR·등원·하원</p>
+        <span class="dl">APK 다운로드</span>
+      </div>
+    </a>
+    <a class="card" href="/ops" style="--accent:#D24B28;--bg:#1a1410">
+      <div class="icon">⚙</div>
+      <div>
+        <h2>출결 서버 (휴대폰)</h2>
+        <p>계정·학원·한도·초기화를 휴대폰에서 관리합니다. 브라우저에서 연 뒤 홈 화면에 추가하세요.</p>
+        <span class="dl">휴대폰에서 열기</span>
+      </div>
+    </a>
+    <a class="card" href="/app" style="--accent:#60a5fa;--bg:#121c30">
+      <div class="icon">💻</div>
+      <div>
+        <h2>웹 대시보드</h2>
+        <p>컴퓨터에서 학원을 관리합니다. 교사는 결제 없이 출석·반만 봅니다. 학부모는 앱을 쓰세요.</p>
+        <span class="dl">브라우저에서 열기</span>
+      </div>
+    </a>
+    <div class="note">
+      <strong>설치 후 설정</strong><br />
+      앱 <strong>설정 → 서버 주소</strong>에 아래를 입력하세요.<br />
+      <code>https://chulgyeol.gruemingu.workers.dev</code><br /><br />
+      · <strong>allamp</strong> 하나에서 관리자·교사·학부모로 로그인합니다.<br />
+      · 학생은 <strong>Amp student</strong>, 문 앞 키오스크는 <strong>amp check</strong>입니다.<br />
+      · 컴퓨터 관리: <a href="/app" style="color:#4ecdc4">웹 대시보드</a> (관리자·교사)
+    </div>
+    <p style="color:#6b7285;font-size:0.85rem;margin-top:20px">APK 제공: GitHub Releases (PC 꺼도 다운로드 가능)</p>
+    <footer><a href="/">API 안내</a></footer>
+  </div>
+</body>
+</html>

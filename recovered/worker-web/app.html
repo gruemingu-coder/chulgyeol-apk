@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>allamp 대시보드</title>
+  <style>
+    :root { --bg:#F3EDE4; --card:#FFFDF8; --text:#1C1712; --muted:#7A7166; --accent:#D24B28; --line:#E4D6C4; --in:#2A6B4E; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px 22px; background:#1F3A2E; color:#F4EDE3; }
+    header strong { font-size:1.1rem; }
+    #who { color:#c9d8cf; font-size:.9rem; margin-right:12px; }
+    nav { display:flex; gap:8px; flex-wrap:wrap; padding:12px 22px; background:var(--card); border-bottom:1px solid var(--line); }
+    .nav-btn, button { border:0; background:var(--accent); color:#fff; font-weight:800; border-radius:12px; padding:8px 12px; cursor:pointer; transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, background .18s; }
+    .nav-btn { background:#efe6d8; color:var(--text); }
+    .nav-btn.on { background:var(--accent); color:#fff; box-shadow:0 8px 18px rgba(210,75,40,.25); }
+    button:hover { transform:translateY(-1px); }
+    button:active { transform:scale(.97); }
+    @keyframes rise { from { opacity:0; transform:translateY(16px) scale(.985); } to { opacity:1; transform:none; } }
+    main > * { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+    .card, .sheet, .stat, table { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+    .stat.hero { background:linear-gradient(135deg,#1F3A2E,#2A6B4E); color:#F4EDE3; border:0; }
+    .stat.hero span { color:#c9d8cf; }
+    header { animation: rise .4s cubic-bezier(.2,.8,.2,1); }
+    .nav-btn { background:#efe6d8; color:var(--text); }
+    .nav-btn.on { background:var(--accent); color:#fff; }
+    button.ghost { background:#efe6d8; color:var(--text); }
+    button.danger { background:#c0392b; }
+    main { padding:22px; max-width:980px; margin:0 auto; }
+    .card, .sheet { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:18px; }
+    .stat { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .stat b { display:block; font-size:1.35rem; }
+    .stat span { color:var(--muted); font-size:.85rem; }
+    table { width:100%; border-collapse:collapse; background:var(--card); border-radius:14px; overflow:hidden; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); font-size:.95rem; }
+    .row { display:flex; gap:8px; margin-bottom:14px; }
+    input, select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-size:1rem; }
+    label { display:block; margin:8px 0; font-size:.9rem; color:var(--muted); font-weight:700; }
+    .muted { color:var(--muted); }
+    .err, .toast.bad { color:#c0392b; }
+    .ok { color:var(--in); font-weight:700; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#f6e4c8; font-size:.8rem; font-weight:800; }
+    .pill.in { background:#d7ede2; color:var(--in); }
+    .chips { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+    .chip { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; min-width:160px; }
+    .chip span { display:block; color:var(--muted); font-size:.85rem; margin:6px 0; }
+    .modal { position:fixed; inset:0; background:rgba(28,23,18,.42); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+    .modal[hidden] { display:none; }
+    .sheet { width:min(440px,100%); }
+    .acts button { margin:0 4px 4px 0; padding:6px 8px; font-size:.8rem; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1c1712; color:#fff; padding:10px 16px; border-radius:10px; z-index:50; }
+    #ai-fab {
+      position:fixed; right:20px; bottom:22px; width:64px; height:64px; border-radius:50%;
+      background:var(--accent); color:#fff; font-weight:800; font-size:15px; letter-spacing:.4px;
+      box-shadow:0 10px 24px rgba(210,75,40,.35); z-index:40; display:flex; align-items:center; justify-content:center;
+      padding:0;
+    }
+    #ai-fab[hidden] { display:none !important; }
+    #ai-panel {
+      position:fixed; right:16px; bottom:96px; width:min(380px, calc(100vw - 32px)); height:min(520px, calc(100vh - 140px));
+      background:var(--card); border:1px solid var(--line); border-radius:28px; z-index:41;
+      display:flex; flex-direction:column; overflow:hidden; box-shadow:0 18px 40px rgba(28,23,18,.18);
+    }
+    #ai-panel[hidden] { display:none !important; }
+    #ai-log { flex:1; overflow:auto; padding:14px 14px 8px; }
+    .ai-msg { max-width:86%; margin:0 0 10px; padding:10px 14px; line-height:1.45; font-weight:600; font-size:.92rem; }
+    .ai-bot { background:#efe6d8; border-radius:22px 22px 22px 8px; }
+    .ai-me { background:var(--accent); color:#fff; margin-left:auto; border-radius:22px 22px 8px 22px; }
+    #ai-form { display:flex; gap:8px; padding:10px 12px 12px; }
+    #ai-form input { flex:1; border:0; background:#efe6d8; border-radius:20px; padding:10px 14px; font-weight:600; }
+    #ai-form button { width:42px; height:42px; border-radius:21px; }
+    .login { max-width:420px; margin:48px auto; }
+    .roles { display:flex; gap:8px; margin:12px 0 16px; }
+    .roles label { flex:1; background:#efe6d8; border-radius:12px; padding:12px; text-align:center; cursor:pointer; color:var(--text); }
+    .roles input { display:none; }
+    .roles input:checked + span { color:var(--accent); }
+    h3 { margin:22px 0 10px; }
+    button.link { background:none; color:var(--accent); padding:10px 0 0; font-weight:700; width:100%; }
+    .pick { display:block; width:100%; text-align:left; background:#efe6d8; color:var(--text); margin:6px 0; }
+    .wd { width:auto; margin:0 6px 6px 0; background:#efe6d8; color:var(--text); }
+    .wd.on { background:var(--accent); color:#fff; }
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+    .cal-h { text-align:center; color:var(--muted); font-size:.8rem; font-weight:800; padding:6px 0; }
+    .cal-cell { background:var(--card); border:1px solid var(--line); border-radius:12px; min-height:64px; padding:8px; }
+    .cal-cell.today { border-color:var(--accent); }
+    .cal-cell b { display:block; }
+    .cal-cell span { color:var(--accent); font-size:.8rem; font-weight:800; }
+  </style>
+</head>
+<body>
+  <div id="login" class="login card">
+    <h1 id="auth-title">로그인</h1>
+    <p class="muted">컴퓨터에서 학원을 관리합니다. 학부모는 앱을 쓰세요. 한 번 로그인하면 이 브라우저에 유지됩니다.</p>
+    <form id="auth-form" data-mode="login">
+      <div class="roles">
+        <label><input type="radio" name="role" value="admin" checked /><span>관리자</span></label>
+        <label><input type="radio" name="role" value="teacher" /><span>교사</span></label>
+      </div>
+      <div id="academy-name-wrap" hidden>
+        <label>학원 이름<input id="academy-name" placeholder="학부모가 검색할 학원 이름" /></label>
+      </div>
+      <div id="name-wrap" hidden>
+        <label>이름<input id="disp-name" autocomplete="name" /></label>
+      </div>
+      <label>연락처<input id="phone" autocomplete="username" placeholder="학원 연락처" /></label>
+      <label>비밀번호<input id="password" type="password" autocomplete="current-password" /></label>
+      <p id="pw-hint" class="muted" hidden>비밀번호는 8자 이상, 대문자, 특수기호를 넣으세요.</p>
+      <div id="academy-wrap" hidden>
+        <label>학원 검색<input id="academy" placeholder="원장이 등록한 학원 이름" /></label>
+        <div id="alist"></div>
+      </div>
+      <p id="login-err" class="err"></p>
+      <button type="submit" id="submit-btn">로그인</button>
+      <button type="button" class="link" id="toggle-auth">학원 계정이 없으면 회원가입</button>
+    </form>
+  </div>
+  <div id="app" hidden>
+    <header>
+      <strong>allamp 대시보드</strong>
+      <div><span id="who"></span><button class="ghost" id="logout">로그아웃</button></div>
+    </header>
+    <nav id="nav"></nav>
+    <main id="main"></main>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <button type="button" id="ai-fab" hidden>AI</button>
+  <div id="ai-panel" hidden>
+    <div id="ai-log"></div>
+    <form id="ai-form">
+      <input id="ai-q" autocomplete="off" placeholder="원장님, 무엇을 도와드릴까요" />
+      <button type="submit">↑</button>
+    </form>
+  </div>
+  <script>
+(function () {
+  var KEY = "chulgyeol.web";
+  var token = "";
+  var user = null;
+  var view = "home";
+  var academyPick = null;
+  var academies = [];
+
+  function $(id) { return document.getElementById(id); }
+  function digits(s) { return String(s || "").replace(/[^0-9]/g, ""); }
+  function weekdayOf(date) {
+    var p = String(date || "").split("-");
+    if (p.length < 3) return 0;
+    return new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]))).getUTCDay();
+  }
+  var WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+  function addDays(date, n) {
+    var p = date.split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n));
+    return d.toISOString().slice(0, 10);
+  }
+  function scheduleLabel(g) {
+    var slots = (g && g.schedules) || [];
+    if (!slots.length) return "시간표 없음";
+    return slots.map(function (t) { return t.weekdayLabel + " " + t.startTime; }).join(" · ");
+  }
+  function show(id, on) { var el = $(id); if (el) el.hidden = !on; }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function money(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
+  function today() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+  function isAdmin() { return user && user.role === "admin"; }
+  function toast(msg, bad) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = bad ? "toast bad" : "toast";
+    t.hidden = false;
+    setTimeout(function () { t.hidden = true; }, 2800);
+  }
+  function statusLabel(s) {
+    if (s === "in") return "등원";
+    if (s === "out") return "하원";
+    if (s === "late") return "지각";
+    if (s === "absent") return "결석";
+    return s || "";
+  }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    var headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+    var res = await fetch(path, {
+      method: opts.method || (opts.body ? "POST" : "GET"),
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    var data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      var err = new Error(data.error || "요청에 실패했습니다.");
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function saveSession() {
+    localStorage.setItem(KEY, JSON.stringify({ token: token, user: user }));
+  }
+  function loadSession() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      token = s.token || "";
+      user = s.user || null;
+    } catch (e) {}
+  }
+  function logout() {
+    token = "";
+    user = null;
+    localStorage.removeItem(KEY);
+    renderLogin();
+  }
+
+  function navHtml() {
+    var items = [
+      ["home", "홈"],
+      ["students", "학생"],
+      ["groups", "반"],
+      ["schedule", "시간표"]
+    ];
+    if (isAdmin()) {
+      items.push(["payments", "결제"]);
+      items.push(["reports", "리포트"]);
+    }
+    return items.map(function (it) {
+      return '<button type="button" class="nav-btn' + (view === it[0] ? " on" : "") + '" data-view="' + it[0] + '">' + it[1] + "</button>";
+    }).join("");
+  }
+
+  async function go(next) {
+    view = next;
+    renderShell();
+    try {
+      if (view === "home") await loadHome();
+      else if (view === "students") await loadStudents();
+      else if (view === "groups") await loadGroups();
+      else if (view === "schedule") await loadSchedule();
+      else if (view === "payments") await loadPayments();
+      else if (view === "reports") await loadReports();
+    } catch (e) {
+      if (e.status === 401 || e.status === 403) {
+        logout();
+        $("login-err").textContent = e.message;
+        return;
+      }
+      $("main").innerHTML = '<p class="err">' + esc(e.message) + "</p>";
+    }
+  }
+
+  function renderShell() {
+    $("login").hidden = true;
+    $("app").hidden = false;
+    $("who").textContent = (user && user.academyName ? user.academyName + " · " : "") +
+      (user && user.name ? user.name : "") +
+      (isAdmin() ? " 관리자" : " 교사");
+    if ($("ai-fab")) $("ai-fab").hidden = !isAdmin();
+    if (!isAdmin() && $("ai-panel")) $("ai-panel").hidden = true;
+    $("nav").innerHTML = navHtml();
+    $("nav").querySelectorAll("[data-view]").forEach(function (btn) {
+      btn.onclick = function () { go(btn.getAttribute("data-view")); };
+    });
+  }
+
+  var schedRange = "today";
+  var schedPane = "list";
+  function lastDayOfMonth(ym) {
+    var p = ym.split("-").map(Number);
+    return new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
+  }
+  function rangeBounds(kind) {
+    var t = today();
+    var y = t.slice(0, 4);
+    var ym = t.slice(0, 7);
+    if (kind === "today") return { from: t, to: t };
+    if (kind === "month") return { from: ym + "-01", to: ym + "-" + String(lastDayOfMonth(ym)).padStart(2, "0") };
+    if (kind === "year") return { from: y + "-01-01", to: y + "-12-31" };
+    return { from: "2000-01-01", to: "2100-12-31" };
+  }
+
+  async function loadHome() {
+    var d = await api("/admin/overview");
+    var groups = d.byGroup || [];
+    var present = d.presentStudents || [];
+    var setup = (d.total || 0) === 0
+      ? '<div class="card" style="margin-bottom:18px"><h3 style="margin-top:0">처음 쓰는 순서</h3>' +
+        '<ol style="padding-left:18px;line-height:1.7;color:#5c5348">' +
+        "<li>반 메뉴에서 반을 만듭니다.</li>" +
+        "<li>시간표에서 반을 요일·시간에 연결합니다. 예: 수 15:30.</li>" +
+        "<li>학생 메뉴에서 이름과 학부모 연락처를 넣습니다. 출석 번호는 비우면 자동입니다.</li>" +
+        "<li>allamp 또는 amp check에서 4자리 번호로 등하원합니다.</li>" +
+        "<li>학부모는 같은 학원을 검색한 뒤, 원장이 넣은 학부모 연락처로 가입하면 자녀와 연결됩니다.</li>" +
+        "</ol></div>"
+      : "";
+    $("main").innerHTML =
+      setup +
+      '<div class="stats">' +
+        '<div class="stat"><b>' + (d.attendedExpected || 0) + "/" + (d.expected || d.total || 0) + "</b><span>오늘 와야 할 인원 중 출석</span></div>" +
+        '<div class="stat"><b>' + (d.present || 0) + "</b><span>지금 등원</span></div>" +
+        '<div class="stat"><b>' + (d.total || 0) + "</b><span>전체 학생</span></div>" +
+        '<div class="stat"><b>' + (d.classesToday || 0) + "</b><span>오늘 수업</span></div>" +
+        '<div class="stat"><b>' + (d.classesMonth || 0) + "</b><span>이번달 수업</span></div>" +
+        '<div class="stat"><b>' + (d.classesYear || 0) + "</b><span>이번해 수업</span></div>" +
+        '<div class="stat"><b>' + (d.classesAll || 0) + "</b><span>전체 수업</span></div>" +
+        (isAdmin() ? '<div class="stat"><b>' + money(d.monthPay) + "</b><span>이번 달 납부</span></div>" : "") +
+      "</div>" +
+      '<h3>반별</h3><div class="chips">' +
+        groups.map(function (g) {
+          return '<div class="chip"><strong>' + esc(g.groupName) + "</strong><span>등원 " + g.present + " · 하원 " + g.out +
+            '</span><button type="button" data-cout="' + (g.groupId == null ? "none" : g.groupId) + '">반 하원</button></div>';
+        }).join("") +
+      "</div>" +
+      '<button type="button" class="danger" id="cout-all">전체 하원</button>' +
+      "<h3>지금 등원</h3>" +
+      (present.length ? '<table><thead><tr><th>이름</th><th>반</th><th></th></tr></thead><tbody>' +
+        present.map(function (s) {
+          return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.groupName || "미배정") +
+            '</td><td><button type="button" data-out="' + s.id + '">하원</button></td></tr>';
+        }).join("") + "</tbody></table>" : '<p class="muted">등원 중인 학생이 없습니다.</p>');
+    $("cout-all").onclick = async function () {
+      if (!confirm("등원 중인 학생을 모두 하원할까요?")) return;
+      try {
+        var r = await api("/admin/attendance/checkout-all", { body: {} });
+        toast((r.count || 0) + "명 하원");
+        await loadHome();
+      } catch (e) { toast(e.message, true); }
+    };
+    $("main").querySelectorAll("[data-cout]").forEach(function (btn) {
+      btn.onclick = async function () {
+        var id = btn.getAttribute("data-cout");
+        try {
+          var body = id === "none" ? { unassigned: true } : { groupId: Number(id) };
+          var r = await api("/admin/attendance/checkout-all", { body: body });
+          toast((r.count || 0) + "명 하원");
+          await loadHome();
+        } catch (e) { toast(e.message, true); }
+      };
+    });
+    $("main").querySelectorAll("[data-out]").forEach(function (btn) {
+      btn.onclick = async function () {
+        try {
+          await api("/admin/attendance/proxy", { body: { studentId: Number(btn.getAttribute("data-out")), type: "out" } });
+          await loadHome();
+        } catch (e) { toast(e.message, true); }
+      };
+    });
+  }
+
+  async function loadStudents() {
+    var d = await api("/admin/students");
+    var students = d.students || [];
+    var groups = d.groups || [];
+    $("main").innerHTML =
+      '<div class="row"><input id="sq" placeholder="이름·번호 검색" /><button type="button" id="s-add">학생 추가</button></div>' +
+      '<table><thead><tr><th>이름</th><th>반</th><th>출석률</th><th>PIN</th><th>상태</th><th></th></tr></thead><tbody id="s-body"></tbody></table>' +
+      '<div id="s-form" class="modal" hidden></div>';
+    function paint(q) {
+      q = (q || "").trim();
+      $("s-body").innerHTML = students.filter(function (s) {
+        return !q || (s.name + (s.pin || "") + (s.groupName || "") + (s.phone || "")).indexOf(q) >= 0;
+      }).map(function (s) {
+        return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.groupName || "미배정") + "</td><td>" +
+          (s.attendanceRate == null ? "-" : (s.attendanceRate + "% (" + (s.attendedDays || 0) + "/" + (s.classDays || 0) + ")")) +
+          "</td><td>" + esc(s.pin || "-") +
+          "</td><td>" + (s.status === "in" ? '<span class="pill in">등원</span>' : '<span class="pill">하원</span>') +
+          '</td><td class="acts"><button type="button" data-in="' + s.id + '">등원</button><button type="button" data-out="' + s.id +
+          '">하원</button><button type="button" data-edit="' + s.id + '">수정</button>' +
+          (isAdmin() ? '<button type="button" class="danger" data-del="' + s.id + '">삭제</button>' : "") + "</td></tr>";
+      }).join("");
+      bindStudentBtns();
+    }
+    function bindStudentBtns() {
+      $("s-body").querySelectorAll("[data-in],[data-out]").forEach(function (btn) {
+        btn.onclick = async function () {
+          var type = btn.hasAttribute("data-in") ? "in" : "out";
+          var id = Number(btn.getAttribute("data-in") || btn.getAttribute("data-out"));
+          try {
+            await api("/admin/attendance/proxy", { body: { studentId: id, type: type } });
+            await loadStudents();
+          } catch (e) { toast(e.message, true); }
+        };
+      });
+      $("s-body").querySelectorAll("[data-edit]").forEach(function (btn) {
+        btn.onclick = function () {
+          var s = students.find(function (x) { return x.id === Number(btn.getAttribute("data-edit")); });
+          openStudentForm(s, groups);
+        };
+      });
+      $("s-body").querySelectorAll("[data-del]").forEach(function (btn) {
+        btn.onclick = async function () {
+          if (!confirm("이 학생을 삭제할까요?")) return;
+          try {
+            await api("/admin/students/" + btn.getAttribute("data-del"), { method: "DELETE" });
+            toast("삭제했습니다.");
+            await loadStudents();
+          } catch (e) { toast(e.message, true); }
+        };
+      });
+    }
+    $("sq").oninput = function () { paint($("sq").value); };
+    $("s-add").onclick = function () { openStudentForm(null, groups); };
+    paint("");
+  }
+
+  function openStudentForm(s, groups) {
+    var box = $("s-form");
+    if (!box) return;
+    groups = groups || [];
+    box.hidden = false;
+    var gopts = '<option value="">미배정</option>' + groups.map(function (g) {
+      return '<option value="' + g.id + '"' + (s && s.groupId === g.id ? " selected" : "") + ">" + esc(g.name) + "</option>";
+    }).join("");
+    box.innerHTML =
+      '<form class="sheet" id="sf">' +
+      "<h3>" + (s ? "학생 수정" : "학생 추가") + "</h3>" +
+      '<label>이름 (필수)<input id="f-name" required value="' + esc(s && s.name || "") + '" /></label>' +
+      '<label>학생 연락처 (선택)<input id="f-phone" inputmode="tel" placeholder="없으면 학부모 연락처 또는 비워 두세요" value="' + esc(s && s.phone || "") + '" /></label>' +
+      '<label>학부모 연락처 (선택)<input id="f-parent" inputmode="tel" placeholder="학부모가 이 번호로 앱 가입하면 자녀와 연결" value="' + esc(s && s.parentPhone || "") + '" /></label>' +
+      '<label>출석 번호 4자리 (선택)<input id="f-pin" maxlength="4" inputmode="numeric" placeholder="비우면 자동 부여" value="' + esc(s && s.pin || "") + '" /></label>' +
+      (isAdmin() ? '<label>월 수강료<input id="f-fee" inputmode="numeric" value="' + (s && s.monthlyTuition || "") + '" /></label>' : "") +
+      '<label>반<select id="f-group">' + gopts + "</select></label>" +
+      '<label>메모<input id="f-memo" value="' + esc(s && s.memo || "") + '" /></label>' +
+      '<p id="f-err" class="err"></p>' +
+      '<div class="row"><button type="button" id="f-save">저장</button><button type="button" class="ghost" id="f-close">닫기</button></div></form>';
+    var form = $("sf");
+    var saveBtn = $("f-save");
+    var errEl = $("f-err");
+    var pinEl = $("f-pin");
+    if ($("f-close")) $("f-close").onclick = function () { box.hidden = true; };
+    if (pinEl) {
+      pinEl.oninput = function () {
+        pinEl.value = digits(pinEl.value).slice(0, 4);
+      };
+    }
+    async function saveStudent(ev) {
+      if (ev) ev.preventDefault();
+      if (errEl) errEl.textContent = "";
+      var nameEl = $("f-name");
+      var name = nameEl ? nameEl.value.trim() : "";
+      if (!name) {
+        if (errEl) errEl.textContent = "학생 이름을 입력해 주세요.";
+        return;
+      }
+      var pin = pinEl ? digits(pinEl.value) : "";
+      if (pin && pin.length !== 4) {
+        if (errEl) errEl.textContent = "출석 번호는 4자리 숫자여야 합니다.";
+        return;
+      }
+      var phone = digits($("f-phone") ? $("f-phone").value : "");
+      var parentPhone = digits($("f-parent") ? $("f-parent").value : "");
+      if (phone.length && phone.length < 10) phone = "";
+      if (parentPhone.length && parentPhone.length < 10) parentPhone = "";
+      var body = {
+        name: name,
+        phone: phone,
+        parentPhone: parentPhone,
+        groupId: $("f-group") && $("f-group").value ? Number($("f-group").value) : null,
+        memo: $("f-memo") ? $("f-memo").value.trim() : ""
+      };
+      if (pin) body.pin = pin;
+      if (isAdmin() && $("f-fee")) body.monthlyTuition = Number(digits($("f-fee").value)) || 0;
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        if (s) await api("/admin/students/" + s.id, { method: "PATCH", body: body });
+        else await api("/admin/students", { body: body });
+        box.hidden = true;
+        box.innerHTML = "";
+        toast("저장했습니다.");
+        await loadStudents();
+      } catch (e) {
+        if (errEl) errEl.textContent = e.message;
+        toast(e.message, true);
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    }
+    if (form) form.onsubmit = saveStudent;
+    if (saveBtn) saveBtn.onclick = saveStudent;
+  }
+
+  async function loadAttendance() {
+    var date = today();
+    $("main").innerHTML =
+      '<div class="row"><input type="date" id="adate" value="' + date + '" /><button type="button" id="a-load">조회</button></div>' +
+      '<div id="a-table"></div>';
+    async function paint() {
+      var d = await api("/admin/attendance?date=" + $("adate").value);
+      var rows = d.records || [];
+      $("a-table").innerHTML = rows.length
+        ? "<table><thead><tr><th>시각</th><th>학생</th><th>종류</th></tr></thead><tbody>" +
+          rows.map(function (r) {
+            return "<tr><td>" + esc((r.created_at || "").replace("T", " ").slice(0, 19)) + "</td><td>" +
+              esc(r.student_name) + "</td><td>" + esc(statusLabel(r.type)) + "</td></tr>";
+          }).join("") + "</tbody></table>"
+        : '<p class="muted">기록이 없습니다.</p>';
+    }
+    $("a-load").onclick = function () { paint().catch(function (e) { toast(e.message, true); }); };
+    await paint();
+  }
+
+  async function loadGroups() {
+    var d = await api("/admin/groups");
+    var groups = d.groups || [];
+    $("main").innerHTML =
+      '<div class="row"><input id="gname" placeholder="새 반 이름" /><button type="button" id="g-add">반 만들기</button></div>' +
+      (groups.length ? "<table><thead><tr><th>반</th><th>인원</th><th>시간표</th></tr></thead><tbody>" +
+        groups.map(function (g) {
+          return "<tr><td>" + esc(g.name) + "</td><td>" + (g.studentCount || 0) + "</td><td>" + esc(scheduleLabel(g)) + "</td></tr>";
+        }).join("") + "</tbody></table>" : '<p class="muted">반이 없습니다.</p>') +
+      '<p class="muted">시간표 메뉴에서 반을 요일·시간에 연결하세요. 그 반 학생이 해당 시간에 자동으로 묶입니다.</p>';
+    $("g-add").onclick = async function () {
+      var name = $("gname").value.trim();
+      if (!name) return;
+      try {
+        await api("/admin/groups", { body: { name: name } });
+        toast("반을 만들었습니다.");
+        await loadGroups();
+      } catch (e) { toast(e.message, true); }
+    };
+    $("gname").onkeydown = function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        $("g-add").click();
+      }
+    };
+  }
+
+  async function loadSchedule() {
+    var b = rangeBounds(schedRange);
+    var from = b.from;
+    var to = b.to;
+    var packed = await Promise.all([
+      api("/admin/classes?from=" + from + "&to=" + to),
+      api("/admin/groups"),
+      api("/admin/students")
+    ]);
+    var classes = packed[0].classes || [];
+    var groups = packed[1].groups || packed[2].groups || [];
+    var students = packed[2].students || [];
+    var hours = ["09","10","11","12","13","14","15","16","17","18","19","20","21","22"];
+    var hourOpts = hours.map(function (h) {
+      return '<option value="' + h + '"' + (h === "15" ? " selected" : "") + ">" + h + "시</option>";
+    }).join("");
+    var gopts = '<option value="">반을 선택</option>' + groups.map(function (g) {
+      return '<option value="' + g.id + '">' + esc(g.name) + "</option>";
+    }).join("");
+    var dayBtns = WEEKDAYS.map(function (w, i) {
+      return '<button type="button" class="wd' + (i === weekdayOf(today()) ? " on" : "") + '" data-wd="' + i + '">' + w + "</button>";
+    }).join("");
+    var ranges = [["today","오늘 전체"],["month","이번달 전체"],["year","이번해 전체"],["all","모두 전체"]];
+    var panes = [["list","수업"],["cal","달력"]];
+    var byDate = {};
+    classes.forEach(function (c) {
+      if (!byDate[c.date]) byDate[c.date] = [];
+      byDate[c.date].push(c);
+    });
+    var cal = "";
+    (function () {
+      var t = today();
+      var y = Number(t.slice(0, 4));
+      var m = Number(t.slice(5, 7)) - 1;
+      var first = new Date(y, m, 1).getDay();
+      var dim = new Date(y, m + 1, 0).getDate();
+      var cells = [];
+      var i;
+      for (i = 0; i < first; i++) cells.push("");
+      for (i = 1; i <= dim; i++) {
+        var ds = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(i).padStart(2, "0");
+        var n = (byDate[ds] || []).length;
+        cells.push('<div class="cal-cell' + (ds === t ? " today" : "") + '"><b>' + i + "</b><span>" + (n ? n + "개" : "") + "</span></div>");
+      }
+      cal = '<div class="cal-grid">' + WEEKDAYS.map(function (w) { return "<div class='cal-h'>" + w + "</div>"; }).join("") + cells.join("") + "</div>";
+    })();
+    var listHtml =
+      '<div class="stats"><div class="stat hero"><span>이 구간의 수업</span><b>' + classes.length + "개</b></div></div>" +
+      "<h3>반을 요일·시간에 연결</h3>" +
+      '<p class="muted">수요일 15:30에 초등A반을 넣으면, 그 반 학생이 수요일 15:30에 묶입니다. 학생을 반에 넣거나 빼면 시간표 출석 대상도 따라갑니다.</p>' +
+      '<div class="sheet" style="margin-bottom:18px">' +
+        '<label>시작 날짜<input type="date" id="c-date" value="' + today() + '" /></label>' +
+        '<div class="row"><label>시작<select id="c-sh">' + hourOpts + '</select></label>' +
+        '<label>분<select id="c-sm"><option value="00">정각</option><option value="30" selected>30분</option></select></label></div>' +
+        '<div class="row"><label>종료<select id="c-eh">' + hours.map(function (h) {
+          return '<option value="' + h + '"' + (h === "16" ? " selected" : "") + ">" + h + "시</option>";
+        }).join("") + '</select></label>' +
+        '<label>분<select id="c-em"><option value="00" selected>정각</option><option value="30">30분</option></select></label></div>' +
+        '<label>담당<input id="c-teacher" placeholder="비우면 반 이름" /></label>' +
+        '<label>수업 이름<input id="c-title" placeholder="수학 등 (선택)" /></label>' +
+        '<label>반<select id="c-group">' + gopts + "</select></label>" +
+        '<p id="c-members" class="muted"></p>' +
+        '<p class="muted">수업 요일</p><div class="chips" id="c-days">' + dayBtns + "</div>" +
+        '<label>반복<select id="c-repeat"><option value="1">이날만</option><option value="4" selected>4주</option><option value="8">8주</option><option value="12">12주</option></select></label>' +
+        '<p id="c-err" class="err"></p>' +
+        '<button type="button" id="c-save">시간표에 반 연결</button>' +
+      "</div>" +
+      "<h3>선택한 구간 수업</h3>" +
+      (classes.length
+        ? "<table><thead><tr><th>날짜</th><th>시간</th><th>반</th><th>학생</th><th></th></tr></thead><tbody>" +
+          classes.map(function (c) {
+            return "<tr><td>" + esc(c.date) + " " + WEEKDAYS[weekdayOf(c.date)] + "</td><td>" +
+              esc(c.startTime) + (c.endTime ? "–" + esc(c.endTime) : "") + "</td><td>" +
+              esc(c.groupName || "-") + "</td><td>" +
+              esc((c.studentNames && c.studentNames.length ? c.studentNames.join(", ") : c.studentName) || "-") +
+              '</td><td><button type="button" class="danger" data-cdel="' + c.id + '">삭제</button></td></tr>';
+          }).join("") + "</tbody></table>"
+        : '<p class="muted">연결된 수업이 없습니다.</p>');
+    $("main").innerHTML =
+      '<div class="chips">' + panes.map(function (p) {
+        return '<button type="button" class="wd' + (schedPane === p[0] ? " on" : "") + '" data-pane="' + p[0] + '">' + p[1] + "</button>";
+      }).join("") + "</div>" +
+      '<div class="chips">' + ranges.map(function (r) {
+        return '<button type="button" class="wd' + (schedRange === r[0] ? " on" : "") + '" data-range="' + r[0] + '">' + r[1] + "</button>";
+      }).join("") + "</div>" +
+      '<div id="sched-list"' + (schedPane === "cal" ? " hidden" : "") + ">" + listHtml + "</div>" +
+      '<div id="sched-cal"' + (schedPane === "list" ? " hidden" : "") + ">" + cal + "</div>";
+    function selectedDays() {
+      return Array.prototype.map.call($("c-days").querySelectorAll(".wd.on"), function (btn) {
+        return Number(btn.getAttribute("data-wd"));
+      });
+    }
+    function paintMembers() {
+      var gid = $("c-group").value ? Number($("c-group").value) : null;
+      if (!gid) {
+        $("c-members").textContent = "반을 고르면 그 학생들이 이 시간에 묶입니다.";
+        return;
+      }
+      var names = students.filter(function (s) { return s.groupId === gid; }).map(function (s) { return s.name; });
+      $("c-members").textContent = names.length
+        ? "지금 이 반: " + names.join(", ")
+        : "이 반에 아직 학생이 없습니다. 나중에 넣으면 이 시간에 자동으로 묶입니다.";
+    }
+    $("c-days").querySelectorAll(".wd").forEach(function (btn) {
+      btn.onclick = function () {
+        var on = btn.classList.contains("on");
+        var selectedDow = weekdayOf($("c-date").value);
+        if (on) {
+          if (selectedDays().length <= 1) return;
+          btn.classList.remove("on");
+        } else btn.classList.add("on");
+        if (!selectedDays().length) {
+          var keep = $("c-days").querySelector('[data-wd="' + selectedDow + '"]');
+          if (keep) keep.classList.add("on");
+        }
+      };
+    });
+    $("c-group").onchange = paintMembers;
+    $("c-date").onchange = function () {
+      var dow = weekdayOf($("c-date").value);
+      $("c-days").querySelectorAll(".wd").forEach(function (btn) {
+        btn.classList.toggle("on", Number(btn.getAttribute("data-wd")) === dow);
+      });
+    };
+    paintMembers();
+    $("main").querySelectorAll("[data-range]").forEach(function (btn) {
+      btn.onclick = function () {
+        schedRange = btn.getAttribute("data-range");
+        loadSchedule().catch(function (e) { toast(e.message, true); });
+      };
+    });
+    $("main").querySelectorAll("[data-pane]").forEach(function (btn) {
+      btn.onclick = function () {
+        schedPane = btn.getAttribute("data-pane");
+        loadSchedule().catch(function (e) { toast(e.message, true); });
+      };
+    });
+    $("c-save").onclick = async function () {
+      $("c-err").textContent = "";
+      var gid = $("c-group").value ? Number($("c-group").value) : null;
+      if (!gid) {
+        $("c-err").textContent = "반을 선택해 주세요.";
+        return;
+      }
+      var g = groups.find(function (x) { return x.id === gid; });
+      var body = {
+        date: $("c-date").value,
+        startTime: $("c-sh").value + ":" + $("c-sm").value,
+        endTime: $("c-eh").value + ":" + $("c-em").value,
+        teacher: $("c-teacher").value.trim() || (g && g.name) || "",
+        title: $("c-title").value.trim(),
+        groupId: gid,
+        studentIds: [],
+        weekdays: selectedDays(),
+        repeatWeeks: Number($("c-repeat").value) || 1
+      };
+      try {
+        await api("/admin/classes", { body: body });
+        toast("반을 시간표에 연결했습니다.");
+        await loadSchedule();
+      } catch (e) {
+        $("c-err").textContent = e.message;
+        toast(e.message, true);
+      }
+    };
+    $("main").querySelectorAll("[data-cdel]").forEach(function (btn) {
+      btn.onclick = async function () {
+        if (!confirm("이 수업을 삭제할까요?")) return;
+        try {
+          await api("/admin/classes/" + btn.getAttribute("data-cdel"), { method: "DELETE" });
+          toast("삭제했습니다.");
+          await loadSchedule();
+        } catch (e) { toast(e.message, true); }
+      };
+    });
+  }
+
+  async function loadPayments() {
+    var packed = await Promise.all([api("/admin/payments"), api("/admin/students")]);
+    var rows = packed[0].payments || [];
+    var students = packed[1].students || [];
+    var sopts = '<option value="">학생 선택</option>' + students.map(function (s) {
+      return '<option value="' + s.id + '">' + esc(s.name) + "</option>";
+    }).join("");
+    $("main").innerHTML =
+      '<div class="sheet" style="margin-bottom:18px"><h3 style="margin-top:0">현금 납부</h3>' +
+      '<label>학생<select id="p-student">' + sopts + "</select></label>" +
+      '<label>금액<input id="p-amount" inputmode="numeric" placeholder="200000" /></label>' +
+      '<label>메모<input id="p-memo" placeholder="3월 수강료" /></label>' +
+      '<p id="p-err" class="err"></p>' +
+      '<button type="button" id="p-save">납부 기록</button></div>' +
+      (rows.length
+        ? "<table><thead><tr><th>일시</th><th>학생</th><th>항목</th><th>금액</th></tr></thead><tbody>" +
+          rows.map(function (p) {
+            return "<tr><td>" + esc((p.paidAt || p.paid_at || "").replace("T", " ").slice(0, 19)) + "</td><td>" +
+              esc(p.student_name || "") + "</td><td>" + esc(p.memo || "") +
+              "</td><td>" + money(p.amount) + "</td></tr>";
+          }).join("") + "</tbody></table>"
+        : '<p class="muted">결제 내역이 없습니다.</p>');
+    $("p-save").onclick = async function () {
+      $("p-err").textContent = "";
+      var sid = $("p-student").value ? Number($("p-student").value) : 0;
+      var amount = Number(digits($("p-amount").value));
+      if (!sid || !amount) {
+        $("p-err").textContent = "학생과 금액을 입력해 주세요.";
+        return;
+      }
+      try {
+        await api("/admin/payments", { body: { studentId: sid, amount: amount, memo: $("p-memo").value.trim() } });
+        toast("납부를 기록했습니다.");
+        await loadPayments();
+      } catch (e) {
+        $("p-err").textContent = e.message;
+        toast(e.message, true);
+      }
+    };
+  }
+
+  async function loadReports() {
+    var d = await api("/admin/reports");
+    var unpaid = d.unpaid || [];
+    $("main").innerHTML =
+      '<div class="stats"><div class="stat"><b>' + money(d.revenue) + "</b><span>이번 달 매출</span></div>" +
+      '<div class="stat"><b>' + (d.unpaidCount || 0) + "</b><span>미납 학생</span></div></div>" +
+      (unpaid.length ? "<table><thead><tr><th>학생</th><th>반</th><th>미납</th></tr></thead><tbody>" +
+        unpaid.map(function (s) {
+          return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.groupName || "") + "</td><td>" + money(s.due) + "</td></tr>";
+        }).join("") + "</tbody></table>" : '<p class="muted">미납이 없습니다.</p>');
+  }
+
+  function renderLogin() {
+    $("app").hidden = true;
+    $("login").hidden = false;
+    if ($("ai-panel")) $("ai-panel").hidden = true;
+    if ($("ai-fab")) $("ai-fab").hidden = true;
+  }
+
+  async function searchAcademies(q) {
+    var d = await api("/academies/search?client=dashboard" + (q ? "&q=" + encodeURIComponent(q) : ""));
+    academies = d.academies || [];
+    $("alist").innerHTML = academies.map(function (a) {
+      return '<button type="button" class="pick" data-aid="' + a.id + '">' + esc(a.name) + "</button>";
+    }).join("") || '<p class="muted">학원이 없습니다.</p>';
+    $("alist").querySelectorAll("[data-aid]").forEach(function (btn) {
+      btn.onclick = function () {
+        academyPick = academies.find(function (a) { return a.id === Number(btn.getAttribute("data-aid")); });
+        $("academy").value = academyPick ? academyPick.name : "";
+        $("alist").innerHTML = academyPick ? '<p class="ok">선택됨: ' + esc(academyPick.name) + "</p>" : "";
+      };
+    });
+  }
+
+  function role() {
+    var r = document.querySelector('input[name="role"]:checked');
+    return r ? r.value : "admin";
+  }
+  function authMode() {
+    return $("auth-form").getAttribute("data-mode") || "login";
+  }
+  function setAuthMode(mode) {
+    $("auth-form").setAttribute("data-mode", mode);
+    $("login-err").textContent = "";
+    updateFields();
+  }
+  function updateFields() {
+    var as = role();
+    var reg = authMode() === "register";
+    $("auth-title").textContent = reg ? "회원가입" : "로그인";
+    $("submit-btn").textContent = reg ? "가입하고 시작하기" : "로그인";
+    $("toggle-auth").textContent = reg ? "이미 계정이 있으면 로그인" : "학원 계정이 없으면 회원가입";
+    show("name-wrap", reg);
+    show("pw-hint", reg);
+    show("academy-name-wrap", reg && as === "admin");
+    show("academy-wrap", as === "teacher");
+    if (as === "teacher") searchAcademies($("academy").value.trim()).catch(function () {});
+  }
+
+  function enter(d) {
+    if (d.user && d.user.role === "parent") throw new Error("웹 대시보드는 관리자·교사만 사용할 수 있습니다.");
+    token = d.token;
+    user = d.user;
+    saveSession();
+    return go("home");
+  }
+
+  $("auth-form").onsubmit = async function (ev) {
+    ev.preventDefault();
+    if ($("login").hidden) return;
+    var as = role();
+    var reg = authMode() === "register";
+    var phone = $("phone").value.trim();
+    var password = $("password").value;
+    $("login-err").textContent = "";
+    try {
+      var body = { phone: phone, password: password, client: "dashboard" };
+      if (reg) {
+        body.name = $("disp-name").value.trim();
+        if (!body.name) throw new Error("이름을 입력해 주세요.");
+        if (as === "admin") {
+          body.academyName = $("academy-name").value.trim();
+          if (!body.academyName) throw new Error("학원 이름을 입력해 주세요.");
+        } else {
+          if (!academyPick) throw new Error("학원을 검색해 선택하세요.");
+          body.academyId = academyPick.id;
+        }
+        var d = await api(as === "teacher" ? "/auth/teacher/register" : "/auth/admin/register", { body: body });
+        await enter(d);
+        return;
+      }
+      if (as === "teacher") {
+        if (!academyPick) throw new Error("학원을 검색해 선택하세요.");
+        body.academyId = academyPick.id;
+      }
+      var logged = await api(as === "teacher" ? "/auth/teacher/login" : "/auth/admin/login", { body: body });
+      await enter(logged);
+    } catch (e) {
+      $("login-err").textContent = e.message;
+    }
+  };
+
+  document.querySelectorAll('input[name="role"]').forEach(function (r) {
+    r.onchange = updateFields;
+  });
+  $("toggle-auth").onclick = function () {
+    setAuthMode(authMode() === "login" ? "register" : "login");
+  };
+  $("academy").addEventListener("input", function () {
+    academyPick = null;
+    searchAcademies($("academy").value.trim()).catch(function () {});
+  });
+  var aiTurns = [];
+  function addAi(role, text) {
+    aiTurns.push({ role: role, content: text });
+    var log = $("ai-log");
+    if (!log) return;
+    var d = document.createElement("div");
+    d.className = "ai-msg " + (role === "user" ? "ai-me" : "ai-bot");
+    d.textContent = text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+  async function sendAi(ev) {
+    if (ev) ev.preventDefault();
+    if (!isAdmin()) {
+      toast("AI 비서는 원장만 실행할 수 있습니다.", true);
+      return;
+    }
+    var input = $("ai-q");
+    var q = (input && input.value || "").trim();
+    if (!q) return;
+    input.value = "";
+    addAi("user", q);
+    try {
+      var r = await api("/admin/ai", { body: { message: q, history: aiTurns.slice(0, -1) } });
+      addAi("assistant", r.reply || "");
+    } catch (e) {
+      addAi("assistant", e.message || "연결에 실패했습니다.");
+    }
+  }
+  function toggleAi() {
+    if (!isAdmin()) {
+      toast("AI 비서는 원장만 실행할 수 있습니다.", true);
+      return;
+    }
+    var p = $("ai-panel");
+    p.hidden = !p.hidden;
+    if (!p.hidden && !$("ai-log").childNodes.length) {
+      addAi("assistant", (user && user.name ? user.name + " 원장님, " : "원장님, ") + "오늘 출석·학생·시간표를 도와드릴게요.");
+    }
+  }
+
+  $("logout").onclick = logout;
+  $("ai-fab").onclick = toggleAi;
+  $("ai-form").onsubmit = sendAi;
+
+  loadSession();
+  if (token && user && (user.role === "admin" || user.role === "teacher")) {
+    api(user.role === "teacher" ? "/teacher/me" : "/admin/me").then(function (d) {
+      if (d.token) token = d.token;
+      if (d.user) user = d.user;
+      saveSession();
+    }).catch(function (e) {
+      if (e && (e.status === 401 || e.status === 403)) logout();
+    });
+    go("home").catch(function (e) {
+      if (e && (e.status === 401 || e.status === 403)) logout();
+      else $("main").innerHTML = '<p class="err">' + esc(e.message || "불러오지 못했습니다.") + "</p>";
+    });
+  } else {
+    renderLogin();
+    updateFields();
+  }
+})();
+</script>
+</body>
+</html>

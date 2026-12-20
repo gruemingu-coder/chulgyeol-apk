@@ -1,0 +1,95 @@
+{
+  "name": "allamp",
+  "slug": "chulgyeol",
+  "version": "1.0.29",
+  "orientation": "portrait",
+  "scheme": "allamp",
+  "icon": "./assets/icon.png",
+  "userInterfaceStyle": "automatic",
+  "newArchEnabled": true,
+  "splash": {
+    "image": "./assets/splash-icon.png",
+    "resizeMode": "contain",
+    "backgroundColor": "#F3EDE4"
+  },
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.chulgyeol.admin",
+    "infoPlist": {
+      "NSAppTransportSecurity": {
+        "NSAllowsLocalNetworking": true
+      },
+      "NFCReaderUsageDescription": "등원·하원을 위해 NFC 카드나 휴대폰을 읽습니다.",
+      "NSFaceIDUsageDescription": "지문·얼굴로 빠르게 로그인합니다."
+    }
+  },
+  "android": {
+    "package": "com.chulgyeol.admin",
+    "versionCode": 32,
+    "usesCleartextTraffic": true,
+    "softwareKeyboardLayoutMode": "resize",
+    "adaptiveIcon": {
+      "foregroundImage": "./assets/adaptive-icon.png",
+      "backgroundColor": "#F3EDE4"
+    },
+    "permissions": [
+      "INTERNET",
+      "VIBRATE",
+      "POST_NOTIFICATIONS",
+      "CAMERA",
+      "NFC",
+      "USE_BIOMETRIC",
+      "android.permission.CAMERA",
+      "android.permission.NFC",
+      "android.permission.USE_BIOMETRIC",
+      "android.permission.USE_FINGERPRINT"
+    ]
+  },
+  "androidNavigationBar": {
+    "backgroundColor": "#F3EDE4",
+    "barStyle": "dark-content"
+  },
+  "plugins": [
+    "expo-secure-store",
+    "expo-asset",
+    "expo-font",
+    [
+      "expo-notifications",
+      {
+        "icon": "./assets/icon.png",
+        "color": "#D24B28",
+        "defaultChannel": "default"
+      }
+    ],
+    [
+      "expo-camera",
+      {
+        "cameraPermission": "키오스크 QR을 찍어 등원·하원하려면 카메라가 필요합니다.",
+        "recordAudioAndroid": false
+      }
+    ],
+    [
+      "react-native-nfc-manager",
+      {
+        "nfcPermission": "등원·하원을 위해 NFC 카드나 휴대폰을 읽습니다.",
+        "includeNdefEntitlement": false
+      }
+    ],
+    [
+      "expo-local-authentication",
+      {
+        "faceIDPermission": "지문·얼굴로 빠르게 로그인합니다."
+      }
+    ]
+  ],
+  "extra": {
+    "appRole": "admin",
+    "isTestApp": false,
+    "apiUrl": "https://chulgyeol.gruemingu.workers.dev"
+  },
+  "sdkVersion": "53.0.0",
+  "platforms": [
+    "ios",
+    "android"
+  ]
+}
